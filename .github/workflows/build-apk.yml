@@ -51,6 +51,12 @@ jobs:
           set -e
           mkdir -p app/src/main/java/com/uneral/vibrator
 
+          cat <<'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
           cat <<'EOF' > settings.gradle.kts
           pluginManagement {
               repositories {
@@ -202,7 +208,7 @@ jobs:
           unzip -q gradle.zip
           "./gradle-${GRADLE_VERSION}/bin/gradle" wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --warning-mode=summary
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
