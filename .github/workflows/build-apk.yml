@@ -25,10 +25,14 @@ jobs:
           api-level: 34
           build-tools: "34.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.7"
+      - name: Install Gradle & Create Wrapper
+        run: |
+          set -e
+          GRADLE_VERSION="8.7"
+          curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o gradle.zip
+          unzip -q gradle.zip
+          "./gradle-${GRADLE_VERSION}/bin/gradle" wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin
+          chmod +x gradlew
 
       - name: Create Android Vibrator Project
         run: |
@@ -179,7 +183,7 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
